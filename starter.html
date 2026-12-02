@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <style>
-/* Layout: tracker — next-session card first, settings, session A/B exercise cards with weight inputs + 달성 button, diet card, rules. Same tokens as the other pages. */
+/* Layout: tracker — today card first, day tabs (월~일), settings, session A/B exercise cards with weight inputs + 달성 button, diet card, rules. Same tokens as the other pages. */
 :root{
   --bg:#EDF0F3; --surface:#FFFFFF; --fg:#17202A; --muted:#5B6876; --line:#D2D9E0;
   --accent:#1F4E9C; --accent-soft:#E2EAF6; --ok:#2E7D4F; --bad:#B4282A; --warn:#8A6D1F;
@@ -54,8 +54,11 @@ a{color:var(--accent)}
 input:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
 .tabs{display:flex;gap:8px;flex-wrap:wrap}
-.tabs button{font:600 18px var(--display);padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+.tabs button{font:600 18px var(--display);padding:6px 0;min-width:44px;flex:1 1 0;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
 .tabs button[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.tabs button small{display:block;font:500 11px var(--body);opacity:.8}
+.tabs button.today{box-shadow:inset 0 -3px 0 var(--warn)}
+.restlist{margin:0;padding-left:18px;display:grid;gap:6px;font-size:14px}
 
 .session{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:12px}
 .session h2{font-size:26px}
@@ -84,16 +87,16 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline
   <header>
     <div class="label">헬스 입문 · 주 4회 · 다이어트 우선 · 밀기(프레스) 제외</div>
     <h1>입문자 루틴</h1>
-    <p class="sub">하체(A)와 상체 당기기(B)를 번갈아 주 4회 합니다. 근력운동 40~45분 뒤에 유산소 20~30분. 어깨가 들어가는 밀기 종목(벤치, 숄더프레스, 푸쉬업, 딥스)은 빼 두었습니다. 종목마다 무게를 적어두고, 모든 세트에서 목표 횟수 위쪽을 채우면 <b>달성</b>을 누르세요. 다음 무게가 자동으로 올라갑니다.</p>
+    <p class="sub">월·목은 하체(A), 화·금은 상체 당기기(B), 수·토·일은 휴식입니다. 요일 버튼을 누르면 그날 할 운동이 나오고, 앱을 열면 오늘 요일이 먼저 보입니다. 근력운동 40~45분 뒤에 유산소 20~30분. 어깨가 들어가는 밀기 종목(벤치, 숄더프레스, 푸쉬업, 딥스)은 빼 두었습니다. 종목마다 무게를 적어두고, 모든 세트에서 목표 횟수 위쪽을 채우면 <b>달성</b>을 누르세요. 다음 무게가 자동으로 올라갑니다.</p>
     <nav class="topnav"><a href="./beginner.html">파워리프팅 초심자 프로그램 →</a><a href="./tsa.html">중급 프로그램 (TSA) →</a></nav>
   </header>
 
-  <section class="next" aria-label="다음 세션">
-    <div class="label" style="color:#fff;opacity:.8">다음 세션</div>
+  <section class="next" aria-label="오늘">
+    <div class="label" style="color:#fff;opacity:.8" id="todayLabel">오늘</div>
     <div class="big" id="nextTitle"></div>
     <p id="nextDesc"></p>
     <div class="btns">
-      <button type="button" class="primary" id="finish">이 세션 완료 → 다음으로</button>
+      <button type="button" class="primary" id="finish">오늘 운동 완료</button>
       <button type="button" id="undo">되돌리기</button>
     </div>
   </section>
@@ -108,10 +111,7 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline
     <p class="note" id="ohNote"></p>
   </section>
 
-  <div class="tabs" role="group" aria-label="세션 보기">
-    <button type="button" data-s="A">A · 하체 + 코어</button>
-    <button type="button" data-s="B">B · 상체 당기기 + 코어</button>
-  </div>
+  <div class="tabs" role="group" aria-label="요일 선택" id="tabs"></div>
 
   <section class="session" id="session" aria-live="polite"></section>
 
@@ -147,8 +147,8 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline
     <div class="rule">
       <h2>주간 배치</h2>
       <ul>
-        <li>월 A · 화 B · 수 휴식 · 목 A · 금 B · 주말 휴식 (요일은 자유)</li>
-        <li>A와 B를 번갈아 하는 것만 지키기</li>
+        <li>월 A · 화 B · 수 휴식 · 목 A · 금 B · 토 선택 유산소 · 일 완전 휴식</li>
+        <li>하루 빠지면 다음 날 그 운동을 하고, 그 주 휴식일 하루를 대신 씀. A와 B가 번갈아 가는 것만 지키기</li>
         <li>쉬는 날은 걷기만. 근육통이 심해도 걷기는 도움이 됨</li>
       </ul>
     </div>
@@ -178,10 +178,18 @@ const SESS = {
     {id:'cardio', name:'유산소', rx:'20~30분', step:0, cardio:true, memo:'A와 같음'}
   ]}
 };
-const DEF = {next:'A', view:'A', done:0, bw:null, overhead:false, w:{}};
-let st = load(), hist = [];
+const DAYS = ['일','월','화','수','목','금','토'];
+const PLAN = {1:'A', 2:'B', 3:'R', 4:'A', 5:'B', 6:'R', 0:'R'};
+const REST = {
+  3: {title:'휴식 · 걷기', list:['걷기 30~40분 또는 하루 8,000~10,000보','5~10분 가볍게 스트레칭 (허벅지 앞·뒤, 엉덩이)','근육통이 있어도 걷기는 회복에 도움','어깨 재활 운동을 처방받았다면 오늘도 하기']},
+  6: {title:'휴식 · 선택 유산소', list:['여유 있으면 유산소 30분 (인클라인 걷기, 자전거, 야외 걷기)','근력운동은 하지 않기','걸음 수 8,000보 이상','주간 체중 평균 기록']},
+  0: {title:'완전 휴식', list:['운동 없음. 걸음 수만 6,000~8,000보','다음 주 장보기·식단 준비','수면 7시간 이상','이번 주 4번 다 했는지 확인']}
+};
+const todayDow = new Date().getDay();
+const DEF = {view:todayDow, done:0, bw:null, overhead:false, w:{}, log:{}};
+let st = load(), hist = []; st.view = todayDow;
 
-function load(){ try { const s = JSON.parse(localStorage.getItem(KEY)); return s ? {...DEF, ...s, w:{...(s.w||{})}} : JSON.parse(JSON.stringify(DEF)); } catch(e){ return JSON.parse(JSON.stringify(DEF)); } }
+function load(){ try { const s = JSON.parse(localStorage.getItem(KEY)); return s ? {...DEF, ...s, w:{...(s.w||{})}, log:{...(s.log||{})}} : JSON.parse(JSON.stringify(DEF)); } catch(e){ return JSON.parse(JSON.stringify(DEF)); } }
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e){} }
 const fmt = x => (Math.round(x*100)/100).toString();
 function wOf(s, it){ const k = s+'_'+it.id; return (k in st.w) ? st.w[k] : it.w; }
@@ -193,11 +201,15 @@ function items(s){
   });
 }
 
+function dkey(){ const d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }
+function dayTitle(d){ const p=PLAN[d]; return p==='R' ? REST[d].title : SESS[p].title; }
 function render(){
-  const s = st.next;
-  document.getElementById('nextTitle').textContent = SESS[s].title;
+  const tp = PLAN[todayDow], doneToday = !!st.log[dkey()];
+  document.getElementById('todayLabel').textContent = `오늘 · ${DAYS[todayDow]}요일`;
+  document.getElementById('nextTitle').textContent = dayTitle(todayDow);
   const wk = Math.floor(st.done/4)+1;
-  document.getElementById('nextDesc').textContent = `${st.done}회 완료 · ${wk}주차` + (wk<=2 ? ' · 자세 익히기 기간: 2~3회 여유 남기고 끝내기' : ' · 마지막 세트만 1~2회 여유');
+  document.getElementById('nextDesc').textContent = (tp==='R' ? '쉬는 날입니다. 걷기만 챙기세요. ' : (doneToday ? '오늘 운동 완료! ' : '')) + `근력운동 ${st.done}회 완료 · ${wk}주차` + (wk<=2 ? ' · 자세 익히기 기간: 2~3회 여유 남기고 끝내기' : ' · 마지막 세트만 1~2회 여유');
+  const fb = document.getElementById('finish'); fb.hidden = tp==='R'; fb.disabled = doneToday; fb.textContent = doneToday ? '오늘 완료됨' : '오늘 운동 완료';
   document.getElementById('undo').disabled = !hist.length;
 
   document.getElementById('bw').value = st.bw ?? '';
@@ -208,9 +220,11 @@ function render(){
     ? '랫풀다운이 B 세션에 들어갑니다. 팔을 올릴 때 걸리거나 아프면 체크를 해제하세요.'
     : '어깨 상태를 확인하기 전이라 랫풀다운은 빼고, 체스트 서포티드 로우를 1세트 늘렸습니다. 팔을 머리 위로 올려도 안 아프면 체크하세요.';
 
-  document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.s===st.view)));
-  const v = st.view, el = document.getElementById('session');
-  el.innerHTML = `<h2>${SESS[v].title}${v===st.next ? ' <span class="label">· 다음 세션</span>' : ''}</h2>` + items(v).map(it => {
+  const order=[1,2,3,4,5,6,0];
+  document.getElementById('tabs').innerHTML = order.map(d => { const p=PLAN[d]; return `<button type="button" data-d="${d}" aria-pressed="${d===st.view}" class="${d===todayDow?'today':''}">${DAYS[d]}<small>${p==='R'?'휴식':p}</small></button>`; }).join('');
+  const el = document.getElementById('session'), dv = st.view, v = PLAN[dv];
+  if (v==='R') { el.innerHTML = `<h2>${DAYS[dv]}요일 · ${REST[dv].title}</h2><ul class="restlist">${REST[dv].list.map(x=>`<li>${x}</li>`).join('')}</ul>`; return; }
+  el.innerHTML = `<h2>${DAYS[dv]}요일 · ${SESS[v].title}</h2><p class="note">근력운동 40~45분 → 유산소 20~30분 순서. 무게는 ${v==='A'?'월·목':'화·금'}요일이 같이 씁니다.</p>` + items(v).map(it => {
     const hasW = it.step>0;
     return `<div class="ex${it.cardio?' cardio':''}">
       <div class="name">${it.name}</div><div class="rx">${it.rx}</div>
@@ -234,10 +248,10 @@ document.getElementById('session').addEventListener('click', e => {
   st.w[k] = Math.round((cur+step)*100)/100; save(); render();
   const f = document.getElementById('f_'+k); if (f) f.textContent = `${fmt(cur)} → ${fmt(st.w[k])}kg. 다음엔 아래쪽 횟수부터 다시 채우기`;
 });
-document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => { st.view = b.dataset.s; save(); render(); }));
+document.getElementById('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; st.view = +b.dataset.d; save(); render(); });
 document.getElementById('finish').addEventListener('click', () => {
   hist.push(JSON.stringify(st));
-  st.done += 1; st.next = st.next==='A' ? 'B' : 'A'; st.view = st.next; save(); render();
+  if (st.log[dkey()]) return; st.log[dkey()] = PLAN[todayDow]; st.done += 1; save(); render();
 });
 document.getElementById('undo').addEventListener('click', () => { if (!hist.length) return; st = JSON.parse(hist.pop()); save(); render(); });
 document.getElementById('bw').addEventListener('change', e => { const v = parseFloat(e.target.value); st.bw = isNaN(v) ? null : v; save(); render(); });
