@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1F4E9C" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#11151A" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<title>입문자 루틴</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/* Layout: tracker — next-session card first, settings, session A/B exercise cards with weight inputs + 달성 button, diet card, rules. Same tokens as the other pages. */
+:root{
+  --bg:#EDF0F3; --surface:#FFFFFF; --fg:#17202A; --muted:#5B6876; --line:#D2D9E0;
+  --accent:#1F4E9C; --accent-soft:#E2EAF6; --ok:#2E7D4F; --bad:#B4282A; --warn:#8A6D1F;
+  --display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --body:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#11151A; --surface:#1A2028; --fg:#E5EAF0; --muted:#94A2B0; --line:#2B3540;
+  --accent:#7FA8E6; --accent-soft:#1E2B3D; --ok:#6FCF97; --bad:#F07A72; --warn:#E0B65A; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11151A; --surface:#1A2028; --fg:#E5EAF0; --muted:#94A2B0; --line:#2B3540;
+  --accent:#7FA8E6; --accent-soft:#1E2B3D; --ok:#6FCF97; --bad:#F07A72; --warn:#E0B65A; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.55;padding:0 16px}
+.wrap{max-width:1080px;margin:0 auto;padding-block:28px 56px;display:grid;gap:22px}
+h1,h2,h3{font-family:var(--display);font-weight:700;letter-spacing:.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,6vw,52px);line-height:1}
+.sub{color:var(--muted);margin:6px 0 0;max-width:64ch}
+.label{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:500}
+a{color:var(--accent)}
+.topnav{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px;color:var(--muted)}
+
+.next{background:var(--accent);color:#fff;border-radius:12px;padding:18px;display:grid;gap:8px}
+.next .big{font:700 34px var(--display);line-height:1}
+.next p{margin:0;font-size:14px;opacity:.9}
+.next .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.next button{font:600 16px var(--display);padding:8px 14px;border-radius:8px;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.12);color:#fff;cursor:pointer}
+.next button.primary{background:#fff;color:var(--accent);border-color:#fff}
+
+.settings{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:14px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.field{display:grid;gap:4px}
+.field input{font:600 22px var(--display);font-variant-numeric:tabular-nums;width:100%;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
+.field small{color:var(--muted);font-size:12px}
+.toggles{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px}
+.toggles label{display:inline-flex;gap:6px;align-items:center;cursor:pointer}
+input:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs button{font:600 18px var(--display);padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+.tabs button[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+.session{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:12px}
+.session h2{font-size:26px}
+.ex{display:grid;grid-template-columns:1fr auto;gap:6px 12px;padding:12px 0;border-top:1px solid var(--line);align-items:center}
+.ex:first-of-type{border-top:0}
+.ex .name{font-weight:700;font-size:15px}
+.ex .rx{font:600 18px var(--display);color:var(--accent);white-space:nowrap}
+.ex .memo{grid-column:1/-1;font-size:13px;color:var(--muted)}
+.ex .ctrl{grid-column:1/-1;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ex .ctrl input{font:600 20px var(--display);font-variant-numeric:tabular-nums;width:92px;padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
+.ex .ctrl span{font-size:13px;color:var(--muted)}
+.ex .ctrl button{font:600 15px var(--display);padding:6px 12px;border-radius:8px;border:1px solid var(--ok);background:var(--bg);color:var(--ok);cursor:pointer;margin-left:auto}
+.ex.cardio .rx{color:var(--warn)}
+.flash{font-size:12px;color:var(--ok)}
+
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.rule{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0}
+.rule h2{font-size:20px;margin-bottom:8px}
+.rule ul{margin:0;padding-left:18px;display:grid;gap:6px;font-size:14px}
+.big2{font:700 28px var(--display);color:var(--accent);font-variant-numeric:tabular-nums}
+.note{font-size:13px;color:var(--muted);background:var(--accent-soft);border-radius:6px;padding:8px 10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="label">헬스 입문 · 주 4회 · 다이어트 우선 · 밀기(프레스) 제외</div>
+    <h1>입문자 루틴</h1>
+    <p class="sub">하체(A)와 상체 당기기(B)를 번갈아 주 4회 합니다. 근력운동 40~45분 뒤에 유산소 20~30분. 어깨가 들어가는 밀기 종목(벤치, 숄더프레스, 푸쉬업, 딥스)은 빼 두었습니다. 종목마다 무게를 적어두고, 모든 세트에서 목표 횟수 위쪽을 채우면 <b>달성</b>을 누르세요. 다음 무게가 자동으로 올라갑니다.</p>
+    <nav class="topnav"><a href="./beginner.html">파워리프팅 초심자 프로그램 →</a><a href="./tsa.html">중급 프로그램 (TSA) →</a></nav>
+  </header>
+
+  <section class="next" aria-label="다음 세션">
+    <div class="label" style="color:#fff;opacity:.8">다음 세션</div>
+    <div class="big" id="nextTitle"></div>
+    <p id="nextDesc"></p>
+    <div class="btns">
+      <button type="button" class="primary" id="finish">이 세션 완료 → 다음으로</button>
+      <button type="button" id="undo">되돌리기</button>
+    </div>
+  </section>
+
+  <section class="settings" aria-label="설정">
+    <div class="fields">
+      <label class="field"><span class="label">현재 체중</span><input id="bw" type="number" step="0.1" inputmode="decimal"><small>kg · 단백질 목표 계산용</small></label>
+    </div>
+    <div class="toggles">
+      <label><input type="checkbox" id="overhead"> 팔을 머리 위로 올려도 어깨가 안 아픔 (랫풀다운 포함)</label>
+    </div>
+    <p class="note" id="ohNote"></p>
+  </section>
+
+  <div class="tabs" role="group" aria-label="세션 보기">
+    <button type="button" data-s="A">A · 하체 + 코어</button>
+    <button type="button" data-s="B">B · 상체 당기기 + 코어</button>
+  </div>
+
+  <section class="session" id="session" aria-live="polite"></section>
+
+  <section class="rules">
+    <div class="rule">
+      <h2>다이어트 (운동보다 효과 큼)</h2>
+      <ul>
+        <li>지금 먹는 양에서 하루 <b>300~500kcal</b> 줄이기. 주 체중의 0.5~1%씩 빠지면 적정 속도</li>
+        <li>단백질 하루 <span class="big2" id="prot">—</span> (체중 1kg당 1.6~2g). 끼니마다 손바닥 크기 고기·생선·계란·두부</li>
+        <li>운동 안 하는 날 포함 <b>하루 8,000~10,000보</b></li>
+        <li>수면 7시간 이상. 짧으면 식욕이 늘고 근육이 먼저 빠짐</li>
+        <li>체중은 매일 아침 같은 조건에서 재고, <b>주간 평균</b>으로 판단</li>
+      </ul>
+    </div>
+    <div class="rule">
+      <h2>무게 올리는 법</h2>
+      <ul>
+        <li><b>1~2주차</b>: 자세 익히기. 모든 세트를 2~3회 더 할 수 있을 정도에서 끝내기</li>
+        <li><b>3주차부터</b>: 마지막 세트만 1~2회 남기고 끝내는 정도</li>
+        <li>모든 세트에서 목표 횟수 <b>위쪽</b>(예: 3세트 12회)을 채우면 <b>달성</b> → 다음 무게가 올라감</li>
+        <li>올린 무게에서 아래쪽 횟수(예: 10회)부터 다시 채워 올라가기</li>
+      </ul>
+    </div>
+    <div class="rule">
+      <h2>어깨 주의</h2>
+      <ul>
+        <li>모든 종목은 <b>통증 없는 범위에서만</b>. 찌릿하거나 다음 날 어깨가 더 아프면 그 종목 중단</li>
+        <li>어떤 부상인지에 따라 당기기도 안 맞을 수 있음. 가능하면 진료받은 곳에서 로우·컬·푸쉬다운이 괜찮은지 확인</li>
+        <li>재활 운동을 처방받았다면 B 세션 시작 전에 하기</li>
+        <li>회복되면 머신 체스트 프레스 → 덤벨 프레스 순으로 밀기 추가</li>
+      </ul>
+    </div>
+    <div class="rule">
+      <h2>주간 배치</h2>
+      <ul>
+        <li>월 A · 화 B · 수 휴식 · 목 A · 금 B · 주말 휴식 (요일은 자유)</li>
+        <li>A와 B를 번갈아 하는 것만 지키기</li>
+        <li>쉬는 날은 걷기만. 근육통이 심해도 걷기는 도움이 됨</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<script>
+const KEY = 'starter_v1';
+const SESS = {
+  A: {title: 'A · 하체 + 코어', items: [
+    {id:'gob', name:'고블릿 스쿼트 (박스에 앉았다 일어나기)', rx:'3세트 10~12회', step:2, w:8, memo:'덤벨을 가슴 앞에. 어깨가 불편하면 레그프레스 1세트 더'},
+    {id:'lp', name:'레그프레스', rx:'3세트 10~12회', step:10, w:40, memo:'무릎이 발끝 방향, 허리가 시트에서 뜨지 않게'},
+    {id:'rdl', name:'덤벨 루마니안 데드리프트', rx:'3세트 10~12회', step:2, w:8, memo:'엉덩이 뒤로 빼며 허벅지 뒤가 늘어나는 느낌. 허리 둥글게 X'},
+    {id:'ht', name:'힙 쓰러스트 또는 글루트 브릿지', rx:'3세트 12~15회', step:5, w:20, memo:'꼭대기에서 1초. 허리 말고 엉덩이로 올리기'},
+    {id:'lc', name:'레그컬 (머신)', rx:'2세트 12~15회', step:5, w:20, memo:''},
+    {id:'db', name:'데드버그', rx:'3세트 8회/쪽', step:0, memo:'허리를 바닥에 붙인 채. 무게 없음'},
+    {id:'cardio', name:'유산소', rx:'20~30분', step:0, cardio:true, memo:'인클라인 걷기(경사 8~12%, 시속 5~5.5km) 또는 실내 자전거. 대화는 가능한데 노래는 힘든 정도'}
+  ]},
+  B: {title: 'B · 상체 당기기 + 코어', items: [
+    {id:'scr', name:'시티드 케이블 로우 (뉴트럴 그립)', rx:'3세트 10~12회', step:2.5, w:20, memo:'어깨를 귀에서 멀리, 팔꿈치는 옆구리로'},
+    {id:'csr', name:'체스트 서포티드 덤벨 로우', rx:'3세트 10~12회', step:2, w:8, memo:'인클라인 벤치에 엎드려서. 허리 부담 없음'},
+    {id:'lpd', name:'랫풀다운', rx:'3세트 10~12회', step:2.5, w:20, oh:true, memo:'바를 쇄골 쪽으로. 팔 올릴 때 아프면 즉시 중단'},
+    {id:'curl', name:'덤벨 컬', rx:'2세트 12회', step:1, w:5, memo:''},
+    {id:'pd', name:'케이블 푸쉬다운', rx:'2세트 12~15회', step:2.5, w:10, memo:'팔꿈치 옆구리에 고정. 어깨 통증 있으면 빼기'},
+    {id:'fw', name:'파머스 워크', rx:'3세트 30m', step:2, w:12, memo:'덤벨 양손(한 손 무게 입력). 어깨 내리고 똑바로 걷기'},
+    {id:'rc', name:'리버스 크런치', rx:'3세트 10~12회', step:0, memo:'반동 없이 골반을 말아 올리기'},
+    {id:'cardio', name:'유산소', rx:'20~30분', step:0, cardio:true, memo:'A와 같음'}
+  ]}
+};
+const DEF = {next:'A', view:'A', done:0, bw:null, overhead:false, w:{}};
+let st = load(), hist = [];
+
+function load(){ try { const s = JSON.parse(localStorage.getItem(KEY)); return s ? {...DEF, ...s, w:{...(s.w||{})}} : JSON.parse(JSON.stringify(DEF)); } catch(e){ return JSON.parse(JSON.stringify(DEF)); } }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e){} }
+const fmt = x => (Math.round(x*100)/100).toString();
+function wOf(s, it){ const k = s+'_'+it.id; return (k in st.w) ? st.w[k] : it.w; }
+
+function items(s){
+  return SESS[s].items.filter(it => !(it.oh && !st.overhead)).map(it => {
+    if (s==='B' && !st.overhead && it.id==='csr') return {...it, rx:'4세트 10~12회', memo: it.memo+' · 랫풀다운 대신 1세트 추가'};
+    return it;
+  });
+}
+
+function render(){
+  const s = st.next;
+  document.getElementById('nextTitle').textContent = SESS[s].title;
+  const wk = Math.floor(st.done/4)+1;
+  document.getElementById('nextDesc').textContent = `${st.done}회 완료 · ${wk}주차` + (wk<=2 ? ' · 자세 익히기 기간: 2~3회 여유 남기고 끝내기' : ' · 마지막 세트만 1~2회 여유');
+  document.getElementById('undo').disabled = !hist.length;
+
+  document.getElementById('bw').value = st.bw ?? '';
+  const p = document.getElementById('prot');
+  p.textContent = st.bw ? `${Math.round(st.bw*1.6)}~${Math.round(st.bw*2)}g` : '체중 입력';
+  document.getElementById('overhead').checked = st.overhead;
+  document.getElementById('ohNote').textContent = st.overhead
+    ? '랫풀다운이 B 세션에 들어갑니다. 팔을 올릴 때 걸리거나 아프면 체크를 해제하세요.'
+    : '어깨 상태를 확인하기 전이라 랫풀다운은 빼고, 체스트 서포티드 로우를 1세트 늘렸습니다. 팔을 머리 위로 올려도 안 아프면 체크하세요.';
+
+  document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.s===st.view)));
+  const v = st.view, el = document.getElementById('session');
+  el.innerHTML = `<h2>${SESS[v].title}${v===st.next ? ' <span class="label">· 다음 세션</span>' : ''}</h2>` + items(v).map(it => {
+    const hasW = it.step>0;
+    return `<div class="ex${it.cardio?' cardio':''}">
+      <div class="name">${it.name}</div><div class="rx">${it.rx}</div>
+      ${it.memo ? `<div class="memo">${it.memo}</div>` : ''}
+      ${hasW ? `<div class="ctrl"><label for="w_${v}_${it.id}" class="label">무게</label>
+        <input id="w_${v}_${it.id}" data-k="${v}_${it.id}" type="number" step="${it.step}" inputmode="decimal" value="${fmt(wOf(v,it))}"><span>kg · 달성 시 +${fmt(it.step)}kg</span>
+        <button type="button" data-up="${v}_${it.id}" data-step="${it.step}">달성 → +${fmt(it.step)}kg</button></div>
+        <div class="flash" id="f_${v}_${it.id}"></div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+document.getElementById('session').addEventListener('input', e => {
+  const k = e.target.dataset.k; if (!k) return;
+  const v = parseFloat(e.target.value); if (!isNaN(v)) { st.w[k] = v; save(); }
+});
+document.getElementById('session').addEventListener('click', e => {
+  const k = e.target.dataset.up; if (!k) return;
+  const [s, id] = k.split('_'); const it = SESS[s].items.find(x => x.id===id);
+  const cur = wOf(s, it), step = parseFloat(e.target.dataset.step);
+  st.w[k] = Math.round((cur+step)*100)/100; save(); render();
+  const f = document.getElementById('f_'+k); if (f) f.textContent = `${fmt(cur)} → ${fmt(st.w[k])}kg. 다음엔 아래쪽 횟수부터 다시 채우기`;
+});
+document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => { st.view = b.dataset.s; save(); render(); }));
+document.getElementById('finish').addEventListener('click', () => {
+  hist.push(JSON.stringify(st));
+  st.done += 1; st.next = st.next==='A' ? 'B' : 'A'; st.view = st.next; save(); render();
+});
+document.getElementById('undo').addEventListener('click', () => { if (!hist.length) return; st = JSON.parse(hist.pop()); save(); render(); });
+document.getElementById('bw').addEventListener('change', e => { const v = parseFloat(e.target.value); st.bw = isNaN(v) ? null : v; save(); render(); });
+document.getElementById('overhead').addEventListener('change', e => { st.overhead = e.target.checked; save(); render(); });
+
+render();
+if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').catch(()=>{}); }
+</script>
+</body>
+</html>
