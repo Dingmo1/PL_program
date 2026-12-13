@@ -104,7 +104,7 @@ tr.sep td em{font-style:normal;color:var(--fg);font-weight:500}
       <label class="field"><span class="label">사이클 시작일 (월요일)</span><input id="start" type="date"><small id="cyc">이번 주 자동 표시</small></label>
       <label class="field"><span class="label">3주차 실제 · 스쿼트 4회</span><input id="a3sq" type="number" step="2.5" inputmode="decimal" placeholder="미입력"><small>kg · 5주차 목표 = +5</small></label>
       <label class="field"><span class="label">3주차 실제 · 데드 3회</span><input id="a3dl" type="number" step="2.5" inputmode="decimal" placeholder="미입력"><small>kg · 5주차 목표 = +5</small></label>
-      <label class="field"><span class="label">3주차 실제 · 벤치 5회</span><input id="a3bp" type="number" step="1.25" inputmode="decimal" placeholder="미입력"><small>kg · 5주차 목표 = +2.5</small></label>
+      <label class="field"><span class="label">3주차 실제 · 벤치 5회</span><input id="a3bp" type="number" step="2.5" inputmode="decimal" placeholder="미입력"><small>kg · 5주차 목표 = +2.5</small></label>
       <label class="field"><span class="label">목요일 스쿼트</span>
         <select id="thu"><option value="comp">로우바(대회 자세)</option><option value="hb">하이바 (−10%)</option></select><small>하이바는 RPE 7 이하</small></label>
     </div>
@@ -119,7 +119,7 @@ tr.sep td em{font-style:normal;color:var(--fg);font-weight:500}
     <span><i class="k" style="background:var(--tech)"></i>변형</span>
     <span>·</span>
     <span><i class="pl p20"></i>20</span><span><i class="pl p15"></i>15</span><span><i class="pl p10"></i>10</span><span><i class="pl p5"></i>5</span><span><i class="pl p2"></i>2.5</span>
-    <span>· 20kg 바 한쪽, 스쿼트·데드 2.5kg / 벤치 1.25kg 단위 반올림</span>
+    <span>· 20kg 바 한쪽, 2.5kg 단위 반올림</span>
   </div>
 
   <section class="days" id="days"></section>
@@ -160,7 +160,7 @@ tr.sep td em{font-style:normal;color:var(--fg);font-weight:500}
 <script>
 (function(){
   const r5 = x => Math.round(x/2.5)*2.5;
-  const rb = x => Math.round(x/1.25)*1.25; // bench: 1.25kg 단위
+  const rb = x => Math.round(x/2.5)*2.5; // 헬스장 최소 단위 2.5kg
   const fmt = x => (Math.round(x*100)/100).toString();
   const sr = s => { s=String(s); let m;
     if((m=s.match(/^(\d+)×(\d+)(초|분)(.*)$/))) return m[1]+'세트 '+m[2]+m[3]+m[4];
