@@ -182,7 +182,7 @@ tr.sep td em{font-style:normal;color:var(--fg);font-weight:500}
   const A_F3  = [[7,.837],[7.5,.85],[8,.863],[8.5,.863],[8,.863]];
   const A_F5  = [[7,.786],[8,.81],[8.5,.825],[8.5,.825],null];                 // A5 = 3주차 실제 +2.5kg
   const A_FDL = [['2×5',.65],['2×5',.675],['2×5',.70],['3×5',.70],null];
-  const DEF = {sq:180, bp:102.5, dl:200, a3sq:0, a3dl:0, a3bp:0, thu:'comp', start:'2026-12-14'};
+  const DEF = {sq:190, bp:105, dl:205, a3sq:0, a3dl:0, a3bp:0, thu:'comp', start:'2026-12-14'};
   let st = Object.assign({}, DEF);
   try{ const s = JSON.parse(localStorage.getItem('pana_v1')||'null'); if(s) st = Object.assign(st, s); }catch(e){}
   const save = () => { try{ localStorage.setItem('pana_v1', JSON.stringify(st)); }catch(e){} };
