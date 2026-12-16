@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#11151A" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#1F4E9C" media="(prefers-color-scheme: light)">
+<link rel="manifest" href="manifest-pana.webmanifest">
+<link rel="icon" href="icon-origin-192.png">
+<title>영상 RPE · Dingmo Origin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/* Video-based RPE estimator. Everything runs in the browser; the video never leaves the phone. */
+:root{
+  --bg:#EDF0F3; --surface:#FFFFFF; --fg:#17202A; --muted:#5B6876; --line:#D2D9E0;
+  --accent:#1F4E9C; --accent-soft:#E2EAF6; --heavy:#B4282A; --ok:#2E7D4F; --warn:#8A6D1F;
+  --display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --body:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#11151A; --surface:#1A2028; --fg:#E5EAF0; --muted:#94A2B0; --line:#2B3540;
+  --accent:#7FA8E6; --accent-soft:#1E2B3D; --heavy:#F0807F; --ok:#7CC79A; --warn:#E0C26A;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 15px/1.55 var(--body)}
+.wrap{max-width:860px;margin:0 auto;padding:20px 16px 60px}
+h1{font:700 40px/1 var(--display);margin:4px 0 6px;letter-spacing:.5px}
+.label{font:600 12px var(--body);color:var(--muted);letter-spacing:.3px}
+.sub{color:var(--muted);margin:0 0 6px}
+a{color:var(--accent)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;margin:14px 0}
+.card h2{font:700 22px var(--display);margin:0 0 10px;letter-spacing:.3px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field input,.field select{font:600 18px var(--body);padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);min-width:0;height:42px}
+.field small{color:var(--muted);font-size:12px}
+button{font:600 16px var(--body);padding:10px 14px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:var(--surface);cursor:pointer}
+button.ghost{background:transparent;color:var(--accent)}
+button:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#stage{position:relative;width:100%;background:#000;border-radius:8px;overflow:hidden;touch-action:manipulation}
+#view{display:block;width:100%;height:auto}
+input[type=range]{width:100%}
+.steps{margin:0;padding-left:20px;color:var(--muted)}
+.steps li{margin:2px 0}
+.big{font:700 64px/1 var(--display)}
+.res{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;align-items:baseline}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:6px 5px;white-space:nowrap;border-bottom:1px solid var(--line);text-align:right;font-size:14px}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-weight:600;font-size:12px}
+.note{color:var(--muted);font-size:13px;margin-top:8px}
+.warn{color:var(--warn)} .bad{color:var(--heavy)} .good{color:var(--ok)}
+#chart{width:100%;height:160px;display:block}
+#prog{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:8px}
+#prog i{display:block;height:100%;width:0;background:var(--accent)}
+.hist td{font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="label">Dingmo Origin · 영상 기반 RPE 추산 · 영상은 폰 밖으로 나가지 않습니다</div>
+  <h1>영상 RPE</h1>
+  <p class="sub">옆에서 고정해 찍은 영상에서 바 끝(원판 중심)을 추적해 상승 속도로 RPE를 추산합니다. 본인 RPE를 같이 기록하면 개인 기준으로 점점 정확해집니다.</p>
+  <p class="row"><a href="./pana.html">← DM Origin</a></p>
+
+  <section class="card">
+    <h2>1. 세트 정보</h2>
+    <div class="fields">
+      <label class="field"><span class="label">종목</span>
+        <select id="lift"><option value="sq">스쿼트</option><option value="bp">벤치 (포즈)</option><option value="dl">데드 (스모)</option></select></label>
+      <label class="field"><span class="label">무게 (kg)</span><input id="kg" type="number" step="2.5" inputmode="decimal"></label>
+      <label class="field"><span class="label">횟수</span><input id="reps" type="number" step="1" min="1" inputmode="numeric" value="1"></label>
+      <label class="field"><span class="label">현재 e1RM (kg)</span><input id="e1" type="number" step="2.5" inputmode="decimal"><small id="e1src">DM Origin 값</small></label>
+      <label class="field"><span class="label">세트 위치</span>
+        <select id="setpos"><option value="only">단일 세트</option><option value="first">첫 세트</option><option value="mid">중간 세트</option><option value="last">마지막 세트</option></select></label>
+      <label class="field"><span class="label">원판 지름 (cm)</span><input id="diam" type="number" step="0.5" value="45" inputmode="decimal"><small>20kg 원판 보통 45</small></label>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>2. 영상 선택 · 원판 중심 탭</h2>
+    <ol class="steps">
+      <li>카메라를 고정하고 옆에서, 카메라 쪽 원판 전체가 보이게 찍은 영상을 고르세요.</li>
+      <li>슬라이더로 <b>세트 시작 직전</b> 장면으로 옮기세요.</li>
+      <li>카메라 쪽 원판의 <b>한가운데(바 끝)</b>를 탭하세요. 테두리는 자동으로 찾고, 틀리면 테두리를 한 번 더 탭하면 됩니다.</li>
+    </ol>
+    <div class="row" style="margin:10px 0"><input id="file" type="file" accept="video/*"></div>
+    <div id="stage" hidden><canvas id="view"></canvas></div>
+    <input id="scrub" type="range" min="0" max="1000" value="0" hidden>
+    <div class="row" style="margin-top:8px">
+      <span id="tinfo" class="label"></span>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button id="go" disabled>분석 시작</button>
+      <button id="reset" class="ghost" hidden>다시 탭</button>
+    </div>
+    <div id="prog" hidden><i></i></div>
+    <video id="vid" playsinline muted preload="auto" style="display:none"></video>
+  </section>
+
+  <section class="card" id="out" hidden>
+    <h2>3. 결과</h2>
+    <div class="res">
+      <div class="big" id="rpe">–</div>
+      <div><div class="label">추산 RPE</div><div id="rpewhy"></div></div>
+    </div>
+    <canvas id="chart"></canvas>
+    <table id="reptab"><thead><tr><th>회</th><th>하강</th><th>정지</th><th>상승</th><th>평균 m/s</th><th>최고 m/s</th><th>거리</th></tr></thead><tbody></tbody></table>
+    <div id="notes" class="note"></div>
+    <div class="fields" style="margin-top:12px">
+      <label class="field"><span class="label">본인이 느낀 RPE (선택)</span>
+        <select id="self"><option value="">선택 안 함</option><option>6</option><option>6.5</option><option>7</option><option>7.5</option><option>8</option><option>8.5</option><option>9</option><option>9.5</option><option>10</option></select>
+        <small>저장하면 개인 기준 보정에 쓰입니다</small></label>
+      <label class="field"><span class="label">메모 (선택)</span><input id="memo" type="text" placeholder="수면 부족, 회식 다음 날 등" style="font-size:15px"></label>
+    </div>
+    <div class="row" style="margin-top:10px"><button id="save">기록 저장</button><span id="saved" class="label"></span></div>
+  </section>
+
+  <section class="card">
+    <h2>기록</h2>
+    <table class="hist" id="hist"><thead><tr><th>날짜</th><th>종목</th><th>무게×횟수</th><th>마지막 회 속도</th><th>추산</th><th>본인</th></tr></thead><tbody></tbody></table>
+    <div class="note" id="calib"></div>
+    <div class="row" style="margin-top:8px"><button id="clear" class="ghost">기록 전체 삭제</button></div>
+  </section>
+
+  <section class="card">
+    <h2>추산 기준</h2>
+    <ul class="note" style="padding-left:18px;margin:0">
+      <li><b>마지막 회 평균 상승 속도</b>를 종목별 일반 기준과 비교합니다(근사값). RPE 10 기준 속도: 스쿼트 약 0.30, 벤치 약 0.17, 스모 데드 약 0.15 m/s, RPE가 1 내려갈 때마다 약 0.08 / 0.06 / 0.08 m/s 빨라지는 것으로 봅니다.</li>
+      <li>같은 종목에 본인 RPE를 함께 저장한 기록이 3개 이상이면, 추산값과 본인 값의 평균 차이(최대 ±1.5)로 보정합니다.</li>
+      <li>측정된 이동 거리가 보통 가동범위(스쿼트 55, 벤치 35, 데드 50cm)의 60%보다 짧으면 촬영 각도 문제로 보고, 상승 시간 기준으로 속도를 다시 계산합니다.</li>
+      <li>무게 ÷ e1RM으로 계산한 RPE 표 기준값도 함께 보여주고, 둘이 1.5 이상 다르면 경고합니다.</li>
+      <li>정확도는 대략 ±0.5~1입니다. 본인 RPE와 다르면 더 힘들었다는 쪽을 쓰는 것을 권합니다.</li>
+    </ul>
+  </section>
+</div>
+
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const AW = 360;                 // analysis width (px)
+  const FS = 30;                  // sampling rate (Hz)
+  const NAMES = {sq:'스쿼트', bp:'벤치', dl:'데드'};
+  // general last-rep velocity model (approximate): v = V10 + K*(10-RPE)
+  const V10 = {sq:.30, bp:.17, dl:.15}, K = {sq:.08, bp:.06, dl:.08};
+  const EXPROM = {sq:.55, bp:.35, dl:.50};  // typical bar travel; used when the camera angle shortens the measured travel
+  const MINROM = {sq:.20, bp:.12, dl:.20};   // metres, to count a rep
+  const RPET = {10:[100,95.5,92.2,89.2,86.3,83.7,81.1,78.6,76.2,73.9],9.5:[97.8,93.9,90.7,87.8,85.0,82.4,79.9,77.4,75.1,72.3],9:[95.5,92.2,89.2,86.3,83.7,81.1,78.6,76.2,73.9,70.7],8.5:[93.9,90.7,87.8,85.0,82.4,79.9,77.4,75.1,72.3,69.4],8:[92.2,89.2,86.3,83.7,81.1,78.6,76.2,73.9,70.7,68.0],7.5:[90.7,87.8,85.0,82.4,79.9,77.4,75.1,72.3,69.4,66.7],7:[89.2,86.3,83.7,81.1,78.6,76.2,73.9,70.7,68.0,65.3],6.5:[87.8,85.0,82.4,79.9,77.4,75.1,72.3,69.4,66.7,64.0],6:[86.3,83.7,81.1,78.6,76.2,73.9,70.7,68.0,65.3,62.6]};
+
+  // ---------- e1RM from DM Origin ----------
+  let pana = {};
+  try{ pana = JSON.parse(localStorage.getItem('pana_v1')||'{}')||{}; }catch(e){}
+  function fillE1(){ const k=$('lift').value; if(pana[k]){ $('e1').value=pana[k]; $('e1src').textContent='DM Origin 값'; } else { $('e1src').textContent='직접 입력'; } }
+  $('lift').addEventListener('change', ()=>{ fillE1(); renderHist(); });
+  fillE1();
+
+  // ---------- video & tap ----------
+  const vid=$('vid'), cv=$('view'), ctx=cv.getContext('2d',{willReadFrequently:true});
+  let AH=0, scale=1, tap=null, rad=0, t0=0, dur=0;
+  const seek = t => new Promise(res=>{ const h=()=>{ vid.removeEventListener('seeked',h); res(); }; vid.addEventListener('seeked',h); vid.currentTime=Math.min(Math.max(0,t),Math.max(0,dur-0.001)); });
+  function draw(){ ctx.drawImage(vid,0,0,AW,AH); if(tap){ ctx.strokeStyle='#ff3b30'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(tap.x,tap.y,3,0,7); ctx.stroke(); if(rad){ ctx.beginPath(); ctx.arc(tap.x,tap.y,rad,0,7); ctx.stroke(); } } }
+  $('file').addEventListener('change', async e=>{
+    const f=e.target.files[0]; if(!f) return;
+    vid.src=URL.createObjectURL(f);
+    await new Promise(r=>vid.addEventListener('loadeddata',r,{once:true}));
+    dur=vid.duration; AH=Math.round(AW*vid.videoHeight/vid.videoWidth); cv.width=AW; cv.height=AH;
+    $('stage').hidden=false; $('scrub').hidden=false; tap=null; rad=0; $('go').disabled=true; $('reset').hidden=true;
+    await seek(0); t0=0; draw(); info();
+  });
+  function info(){ $('tinfo').textContent = '시작 지점 '+t0.toFixed(2)+'초 / '+dur.toFixed(1)+'초' + (tap? ' · 원판 지름 '+(2*rad).toFixed(0)+'px':' · 원판 중심을 탭하세요'); }
+  $('scrub').addEventListener('input', async e=>{ t0 = dur*e.target.value/1000; await seek(t0); draw(); info(); });
+  function gray(){ const d=ctx.getImageData(0,0,AW,AH).data, g=new Float32Array(AW*AH); for(let i=0,j=0;i<g.length;i++,j+=4) g[i]=.299*d[j]+.587*d[j+1]+.114*d[j+2]; return g; }
+  function findRadius(g,cx,cy){
+    // mean radial gradient over 36 rays; pick radius with strongest edge
+    let best=0,br=0; const rmax=Math.min(160,Math.max(cx,cy,AW-cx,AH-cy));
+    for(let r=12;r<rmax;r++){ let s=0,n=0;
+      for(let a=0;a<36;a++){ const th=a*Math.PI/18, c=Math.cos(th), sn=Math.sin(th);
+        const x1=Math.round(cx+c*(r-2)), y1=Math.round(cy+sn*(r-2)), x2=Math.round(cx+c*(r+2)), y2=Math.round(cy+sn*(r+2));
+        if(x1<0||y1<0||x2<0||y2<0||x1>=AW||x2>=AW||y1>=AH||y2>=AH) continue;
+        s+=Math.abs(g[y2*AW+x2]-g[y1*AW+x1]); n++; }
+      if(n>=24){ const m=s/n; if(m>best){best=m;br=r;} } }
+    return br;
+  }
+  function refineCenter(g,x,y){ // snap to brightest-contrast local blob (bar sleeve) within 6px
+    let bx=x,by=y,bv=-1e9;
+    for(let dy=-6;dy<=6;dy++)for(let dx=-6;dx<=6;dx++){ const X=x+dx,Y=y+dy; if(X<2||Y<2||X>=AW-2||Y>=AH-2) continue;
+      let c=0; for(let k=-2;k<=2;k++)for(let l=-2;l<=2;l++) c+=g[(Y+k)*AW+X+l]; if(c>bv){bv=c;bx=X;by=Y;} }
+    return {x:bx,y:by};
+  }
+  cv.addEventListener('click', e=>{
+    const r=cv.getBoundingClientRect(), x=Math.round((e.clientX-r.left)*AW/r.width), y=Math.round((e.clientY-r.top)*AH/r.height);
+    setTap(x,y);
+  });
+  function setTap(x,y){
+    const g=gray();
+    if(tap && rad && Math.hypot(x-tap.x,y-tap.y)>8){ rad=Math.round(Math.hypot(x-tap.x,y-tap.y)); }
+    else { tap=refineCenter(g,x,y); rad=findRadius(g,tap.x,tap.y)||40; }
+    $('go').disabled=false; $('reset').hidden=false; draw(); info();
+  }
+  $('reset').addEventListener('click',()=>{ tap=null; rad=0; $('go').disabled=true; draw(); info(); });
+
+  // ---------- tracking ----------
+  function track(prev,cur,p,h,s){ // adaptive template, NCC within search window
+    const x0=p.x-h, y0=p.y-h; let best=-2,bx=p.x,by=p.y;
+    let tm=0; for(let j=-h;j<=h;j++)for(let i=-h;i<=h;i++) tm+=prev[(p.y+j)*AW+p.x+i]; const N=(2*h+1)*(2*h+1); tm/=N;
+    let tv=0; for(let j=-h;j<=h;j++)for(let i=-h;i<=h;i++){ const d=prev[(p.y+j)*AW+p.x+i]-tm; tv+=d*d; }
+    for(let dy=-s;dy<=s;dy++)for(let dx=-s;dx<=s;dx++){ const cx=p.x+dx, cy=p.y+dy;
+      if(cx-h<0||cy-h<0||cx+h>=AW||cy+h>=AH) continue;
+      let m=0; for(let j=-h;j<=h;j+=2)for(let i=-h;i<=h;i+=2) m+=cur[(cy+j)*AW+cx+i]; m/= Math.pow(Math.floor(h)+1,2)*1;
+      let sxy=0,sv=0; for(let j=-h;j<=h;j+=2)for(let i=-h;i<=h;i+=2){ const a=prev[(p.y+j)*AW+p.x+i]-tm, b=cur[(cy+j)*AW+cx+i]-m; sxy+=a*b; sv+=b*b; }
+      const ncc=sxy/Math.sqrt((tv/4+1e-6)*(sv+1e-6)); if(ncc>best){best=ncc;bx=cx;by=cy;} }
+    return {x:bx,y:by,q:best};
+  }
+  $('go').addEventListener('click', async ()=>{
+    if(!tap) return; $('go').disabled=true; $('prog').hidden=false;
+    const h=Math.max(8,Math.min(24,Math.round(rad*.35))), s=Math.max(10,Math.round(rad*.5));
+    await seek(t0); ctx.drawImage(vid,0,0,AW,AH); let prev=gray(), p={...tap};
+    const ts=[t0], ys=[p.y], xs=[p.x]; let lost=0;
+    for(let t=t0+1/FS; t<dur-0.02; t+=1/FS){
+      await seek(t); ctx.drawImage(vid,0,0,AW,AH); const cur=gray();
+      const n=track(prev,cur,p,h,s); if(n.q<.35) lost++;
+      p={x:n.x,y:n.y}; ts.push(t); ys.push(p.y); xs.push(p.x); prev=cur;
+      $('prog').firstElementChild.style.width=((t-t0)/(dur-t0)*100).toFixed(1)+'%';
+      if(Math.round(t*FS)%6===0) await new Promise(r=>setTimeout(r,0));
+    }
+    $('prog').hidden=true; $('go').disabled=false;
+    analyse(ts,ys,xs,lost);
+  });
+
+  // ---------- analysis ----------
+  let last=null;
+  function smooth(a,w){ const o=a.slice(); for(let i=0;i<a.length;i++){ let s=0,n=0; for(let k=-w;k<=w;k++){ const j=i+k; if(j>=0&&j<a.length){s+=a[j];n++;} } o[i]=s/n; } return o; }
+  function rpeFromPct(pct,reps){ if(reps<1||reps>10) return null; let best=null,bd=1e9; for(const r of Object.keys(RPET)){ const d=Math.abs(RPET[r][reps-1]-pct); if(d<bd){bd=d;best=+r;} } return (pct>RPET[10][reps-1]+1)? 10 : best; }
+  function analyse(ts,ys,xs,lost){
+    const lift=$('lift').value, mpp=(+$('diam').value/100)/(2*rad);
+    const hgt=smooth(ys.map(y=>-y*mpp),2);            // metres, up positive
+    const v=hgt.map((h,i)=> i===0?0:(h-hgt[i-1])*FS); const vs=smooth(v,2);
+    const thr=.03, minR=MINROM[lift];
+    // concentric phases: from a low point to next high point with rise >= minR
+    const reps=[]; let i=0;
+    while(i<hgt.length-1){
+      // find local min followed by rise
+      let lo=i; while(lo<hgt.length-1 && hgt[lo+1]<=hgt[lo]+1e-4) lo++;
+      let hi=lo; while(hi<hgt.length-1 && !(vs[hi]<thr && hgt[hi]-hgt[lo]>=minR*.8)) hi++;
+      while(hi<hgt.length-1 && vs[hi+1]>thr) hi++;
+      if(hgt[hi]-hgt[lo]>=minR){
+        let st=lo; while(st<hi && vs[st]<thr) st++; st=Math.max(lo,st-1);
+        let en=hi; while(en>st && vs[en]<thr) en--; en=Math.min(hgt.length-1,en+1);
+        // eccentric + pause before st
+        let pb=st; while(pb>0 && Math.abs(vs[pb-1])<thr) pb--;        // pause begins
+        let es=pb; while(es>0 && vs[es-1]<-thr) es--;                 // descent start
+        const rom=hgt[en]-hgt[st], tc=(en-st)/FS;
+        const peak=Math.max(...vs.slice(st,en+1));
+        reps.push({st,en,rom,tc,mcv:rom/tc,peak,pause:(st-pb)/FS,desc:(pb-es)/FS, hasDesc: pb-es>3});
+        i=en+1;
+      } else i=hi+1;
+    }
+    const nReq=+$('reps').value||reps.length;
+    const out={lift,ts,hgt,reps,lost,kg:+$('kg').value,repsReq:nReq,e1:+$('e1').value,setpos:$('setpos').value};
+    last=out; render(out);
+  }
+  function calibOffset(lift){ const h=hist().filter(r=>r.lift===lift && r.self!=='' && r.self!=null && r.raw!=null); if(h.length<3) return {n:h.length,off:0}; const d=h.reduce((a,r)=>a+(+r.self-r.raw),0)/h.length; return {n:h.length,off:Math.max(-1.5,Math.min(1.5,d))}; }
+  const r05 = x => Math.round(x*2)/2;
+  function render(o){
+    $('out').hidden=false;
+    const tb=$('reptab').tBodies[0]; tb.innerHTML='';
+    o.reps.forEach((r,k)=>{ tb.insertAdjacentHTML('beforeend','<tr><td>'+(k+1)+'</td><td>'+(r.hasDesc?r.desc.toFixed(2)+'s':'–')+'</td><td>'+(r.hasDesc?r.pause.toFixed(2)+'s':'–')+'</td><td>'+r.tc.toFixed(2)+'s</td><td>'+r.mcv.toFixed(2)+'</td><td>'+r.peak.toFixed(2)+'</td><td>'+(r.rom*100).toFixed(0)+'cm</td></tr>'); });
+    const notes=[];
+    if(!o.reps.length){ $('rpe').textContent='–'; $('rpewhy').innerHTML='<span class="bad">반복을 찾지 못했습니다.</span> 시작 지점을 세트 직전으로 옮기고 원판 중심을 다시 탭해 보세요.'; drawChart(o); $('notes').innerHTML=''; return; }
+    if(o.reps.length!==o.repsReq) notes.push('<span class="warn">입력한 횟수('+o.repsReq+')와 감지한 횟수('+o.reps.length+')가 다릅니다.</span> 촬영 각도나 시작 지점을 확인하세요.');
+    if(o.lost>5) notes.push('<span class="warn">추적이 불안정한 구간이 있었습니다('+o.lost+'프레임).</span> 원판이 가려졌거나 카메라가 흔들렸을 수 있습니다.');
+    const lr=o.reps[o.reps.length-1];
+    let vUse = lr.mcv, angle=false;
+    if(lr.rom < .6*EXPROM[o.lift]){ angle=true; vUse = EXPROM[o.lift]/lr.tc;
+      notes.push('<span class="warn">측정된 이동 거리('+(lr.rom*100).toFixed(0)+'cm)가 '+NAMES[o.lift]+' 보통 가동범위보다 많이 짧습니다.</span> 카메라가 바와 수직이 아니라 거리가 줄어 보인 것으로 보고, 상승 시간과 보통 가동범위('+(EXPROM[o.lift]*100)+'cm)로 속도를 다시 계산했습니다. 옆에서 바 높이로 찍으면 더 정확합니다.'); }
+    let raw = 10 - (vUse - V10[o.lift])/K[o.lift]; raw=Math.max(5,Math.min(10,raw));
+    if(o.reps.length>1){ const vl=(o.reps[0].mcv-lr.mcv)/o.reps[0].mcv*100; notes.push('첫 회 대비 마지막 회 속도 감소: '+vl.toFixed(0)+'%'+(vl>30?' (피로가 큼)':'')); }
+    if(o.setpos==='last' || o.setpos==='mid') notes.push('여러 세트 중 '+(o.setpos==='last'?'마지막':'중간')+' 세트라 누적 피로가 속도에 섞여 있습니다.');
+    if(o.lift==='bp' && lr.hasDesc && lr.pause<.4) notes.push('<span class="warn">가슴 정지 '+lr.pause.toFixed(2)+'초</span>: 대회식(약 0.5~1초)보다 짧아 실제보다 쉽게 나왔을 수 있습니다.');
+    const cal=calibOffset(o.lift); const est=Math.max(5,Math.min(10,raw+cal.off));
+    let tbl=null; if(o.kg>0 && o.e1>0) tbl=rpeFromPct(o.kg/o.e1*100, Math.min(10,o.repsReq));
+    $('rpe').textContent = r05(est).toFixed(1);
+    let why='마지막 회 평균 상승 속도 <b>'+vUse.toFixed(2)+' m/s</b>'+(angle?' (시간 기반 보정)':'')+' · '+NAMES[o.lift]+' 일반 기준 '+raw.toFixed(1);
+    if(cal.n>=3) why+='<br>개인 보정 '+(cal.off>=0?'+':'')+cal.off.toFixed(1)+' (기록 '+cal.n+'개)'; else why+='<br>개인 보정 전 (본인 RPE 기록 '+cal.n+'/3)';
+    if(tbl!=null){ why+='<br>무게÷e1RM 기준 RPE 표 값: '+tbl.toFixed(1); if(Math.abs(tbl-est)>=1.5) why+=' <span class="warn">· 영상 추산과 차이가 큽니다</span>'; }
+    $('rpewhy').innerHTML=why; $('notes').innerHTML=notes.join('<br>');
+    o.raw=raw; o.est=r05(est); o.vUse=vUse; $('saved').textContent='';
+    drawChart(o);
+  }
+  function drawChart(o){
+    const c=$('chart'), W=c.clientWidth||600, H=160; c.width=W*devicePixelRatio; c.height=H*devicePixelRatio; const g=c.getContext('2d'); g.scale(devicePixelRatio,devicePixelRatio);
+    const css=getComputedStyle(document.documentElement); g.clearRect(0,0,W,H);
+    const mn=Math.min(...o.hgt), mx=Math.max(...o.hgt), T=o.ts[o.ts.length-1]-o.ts[0]||1;
+    const X=i=>(o.ts[i]-o.ts[0])/T*(W-8)+4, Y=h=>H-8-(h-mn)/((mx-mn)||1)*(H-16);
+    o.reps.forEach(r=>{ g.fillStyle=css.getPropertyValue('--accent-soft'); g.fillRect(X(r.st),0,X(r.en)-X(r.st),H); });
+    g.strokeStyle=css.getPropertyValue('--accent'); g.lineWidth=2; g.beginPath(); o.hgt.forEach((h,i)=> i?g.lineTo(X(i),Y(h)):g.moveTo(X(i),Y(h))); g.stroke();
+    g.fillStyle=css.getPropertyValue('--muted'); g.font='12px sans-serif'; g.fillText('바 높이 (음영 = 상승 구간)',6,14);
+  }
+
+  // ---------- history ----------
+  function hist(){ try{ return JSON.parse(localStorage.getItem('vbt_v1')||'[]'); }catch(e){ return []; } }
+  function saveHist(h){ try{ localStorage.setItem('vbt_v1',JSON.stringify(h)); }catch(e){} }
+  $('save').addEventListener('click',()=>{
+    if(!last||!last.reps.length) return; const lr=last.reps[last.reps.length-1];
+    const h=hist(); const d=new Date();
+    h.unshift({date:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'), lift:last.lift, kg:last.kg, reps:last.reps.length, v:+last.vUse.toFixed(3), raw:+last.raw.toFixed(2), est:last.est, self:$('self').value, memo:$('memo').value});
+    saveHist(h.slice(0,200)); $('saved').textContent='저장했습니다'; renderHist();
+  });
+  $('clear').addEventListener('click',()=>{ if(confirm0()) { saveHist([]); renderHist(); } });
+  let armed=false; function confirm0(){ if(armed){ armed=false; $('clear').textContent='기록 전체 삭제'; return true; } armed=true; $('clear').textContent='한 번 더 누르면 삭제'; setTimeout(()=>{armed=false;$('clear').textContent='기록 전체 삭제';},3000); return false; }
+  function renderHist(){
+    const h=hist(), tb=$('hist').tBodies[0]; tb.innerHTML='';
+    h.slice(0,30).forEach(r=> tb.insertAdjacentHTML('beforeend','<tr><td>'+r.date+'</td><td>'+NAMES[r.lift]+'</td><td>'+r.kg+'×'+r.reps+'</td><td>'+r.v.toFixed(2)+'</td><td>'+r.est.toFixed(1)+'</td><td>'+(r.self||'–')+'</td></tr>'));
+    const c=calibOffset($('lift').value); $('calib').textContent = NAMES[$('lift').value]+' 개인 보정: '+(c.n>=3?((c.off>=0?'+':'')+c.off.toFixed(1)+' (기록 '+c.n+'개)'):'본인 RPE 기록 '+c.n+'/3개 — 3개부터 적용');
+  }
+  renderHist();
+
+  // test hook
+  window.__vbt = { setTap:(x,y)=>setTap(x,y), seekTo: async t=>{ t0=t; await seek(t); draw(); }, state:()=>({tap,rad,last}) };
+})();
+</script>
+<script>
+if('serviceWorker' in navigator){ window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{})); }
+</script>
+</body>
+</html>

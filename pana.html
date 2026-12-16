@@ -100,7 +100,7 @@ tr.sep td em{font-style:normal;color:var(--fg);font-weight:500}
     <div class="label">파워리프팅 · Pana(Panagiotis Tarinidis) 원칙 기반 · 탑세트 + 백오프 · 6주 사이클 반복 · 평일 주 4일</div>
     <h1>Pana 블록</h1>
     <p class="sub">6주 사이클: 1~3주 탑세트 RPE 6 → 7 → 8(여유 4회 → 2회), 4주차는 싱글 RPE 8 + 탑세트 세트 추가, 백오프는 줄여 5주차 도전 대비, 5주차 짐 PR 도전(3주차 처방 무게 + 5kg, 벤치 +2.5kg), 6주차 디로드. 디로드 끝에 결과로 e1RM을 갱신하고 다음 사이클을 시작합니다. 탑세트는 RPE가 기준이라 표시 무게가 목표보다 가벼우면 2.5kg 올려도 됩니다.</p>
-    <p class="topnav"><a href="./tsa.html">← TSA 9주</a> · <a href="./beginner.html">초심자용 선형 프로그램</a> · <a href="./starter.html">헬스 입문자 루틴</a></p>
+    <p class="topnav"><a href="./vbt.html"><b>영상 RPE →</b></a> · <a href="./tsa.html">← TSA 9주</a> · <a href="./beginner.html">초심자용 선형 프로그램</a> · <a href="./starter.html">헬스 입문자 루틴</a></p>
   </header>
 
   <section class="settings" aria-label="설정">
@@ -323,7 +323,7 @@ tr.sep td em{font-style:normal;color:var(--fg);font-weight:500}
   function renderCalc(i){
     const box=$('calc'); if(i<4){ box.hidden=true; return; } box.hidden=false;
     const N={sq:'스쿼트',dl:'데드',bp:'벤치'}, opts=['',6,6.5,7,7.5,8,8.5,9,9.5,10,'fail'];
-    let h='<div class="label">다음 사이클 e1RM 계산기 · 5주차 도전 결과 입력</div><div class="fields">';
+    let h='<div class="label">다음 사이클 e1RM 계산기 · 5주차 도전 결과 입력 · <a href="./vbt.html">영상으로 RPE 추산</a></div><div class="fields">';
     for(const k of ['sq','dl','bp']){ const g=suggest(k);
       h+='<label class="field"><span class="label">'+N[k]+' '+fmt(g.w)+'kg '+g.reps+'회 RPE</span><select data-k="'+k+'">'+opts.map(o=>'<option value="'+o+'"'+(String(st.rpe[k])===String(o)?' selected':'')+'>'+(o===''?'선택':o==='fail'?'실패':o)+'</option>').join('')+'</select><small>'+g.txt+' (현재 '+fmt(st[k])+')</small></label>'; }
     h+='</div><button type="button" id="apply" style="font:600 16px var(--body);padding:10px 14px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:var(--surface);cursor:pointer;justify-self:start">다음 사이클에 적용</button>';
