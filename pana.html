@@ -99,7 +99,7 @@ tr.sep td em{font-style:normal;color:var(--fg);font-weight:500}
   <header>
     <div class="label">파워리프팅 · Pana(Panagiotis Tarinidis) 원칙 기반 · 탑세트 + 백오프 · 6주 사이클 반복 · 평일 주 4일</div>
     <h1>Pana 블록</h1>
-    <p class="sub">6주 사이클: 1~3주 탑세트 RPE 6 → 7 → 8(여유 4회 → 2회), 4주차는 싱글 RPE 8 + 탑세트 세트 추가, 백오프는 줄여 5주차 도전 대비, 5주차 짐 PR 도전(3주차 실제 무게 + 5kg, 벤치 +2.5kg), 6주차 디로드. 디로드 끝에 결과로 e1RM을 갱신하고 다음 사이클을 시작합니다. 탑세트는 RPE가 기준이라 표시 무게가 목표보다 가벼우면 2.5kg 올려도 됩니다.</p>
+    <p class="sub">6주 사이클: 1~3주 탑세트 RPE 6 → 7 → 8(여유 4회 → 2회), 4주차는 싱글 RPE 8 + 탑세트 세트 추가, 백오프는 줄여 5주차 도전 대비, 5주차 짐 PR 도전(3주차 처방 무게 + 5kg, 벤치 +2.5kg), 6주차 디로드. 디로드 끝에 결과로 e1RM을 갱신하고 다음 사이클을 시작합니다. 탑세트는 RPE가 기준이라 표시 무게가 목표보다 가벼우면 2.5kg 올려도 됩니다.</p>
     <p class="topnav"><a href="./tsa.html">← TSA 9주</a> · <a href="./beginner.html">초심자용 선형 프로그램</a> · <a href="./starter.html">헬스 입문자 루틴</a></p>
   </header>
 
@@ -109,9 +109,6 @@ tr.sep td em{font-style:normal;color:var(--fg);font-weight:500}
       <label class="field"><span class="label">벤치 e1RM (포즈)</span><input id="bp" type="number" step="2.5" inputmode="decimal"><small>kg</small></label>
       <label class="field"><span class="label">데드 e1RM (스모)</span><input id="dl" type="number" step="2.5" inputmode="decimal"><small>kg</small></label>
       <label class="field"><span class="label">사이클 시작일</span><input id="start" type="date"><small id="cyc">이번 주 자동 표시</small></label>
-      <label class="field"><span class="label">3주차 스쿼트 4회</span><input id="a3sq" type="number" step="2.5" inputmode="decimal" placeholder="미입력"><small>실제 무게 · 5주차 +5</small></label>
-      <label class="field"><span class="label">3주차 데드 3회</span><input id="a3dl" type="number" step="2.5" inputmode="decimal" placeholder="미입력"><small>실제 무게 · 5주차 +5</small></label>
-      <label class="field"><span class="label">3주차 벤치 5회</span><input id="a3bp" type="number" step="2.5" inputmode="decimal" placeholder="미입력"><small>실제 무게 · 5주차 +2.5</small></label>
       <label class="field"><span class="label">목요일 스쿼트</span>
         <select id="thu"><option value="comp">로우바</option><option value="hb">하이바 −10%</option></select><small>하이바는 RPE 7 이하</small></label>
     </div>
@@ -139,7 +136,7 @@ tr.sep td em{font-style:normal;color:var(--fg);font-weight:500}
       <ul>
         <li><b>사이클 4~8주:</b> 정해진 기간 안에서 무게를 올리고 끝에 기록에 도전. 그 이상 끌지 않습니다.</li>
         <li><b>탑세트 RIR 4 → 매주 −1:</b> 너무 가볍게도, 첫 주부터 무겁게도 시작하지 않습니다.</li>
-        <li><b>5주차 기록 도전은 3주차 실제 무게 + 5kg(벤치 +2.5kg):</b> 위 설정에 3주차 기록을 넣으면 자동 계산.</li>
+        <li><b>5주차 PR 도전 = 3주차 처방 무게 + 5kg(벤치 +2.5kg):</b> 모두 그 사이클 e1RM에서 자동 계산. 따로 입력할 것 없음.</li>
         <li><b>무게를 못 올리면 세트를 추가:</b> 백오프 세트 수 증가도 과부하입니다.</li>
         <li><b>도전 주 테이퍼:</b> 5주차는 도전 전 훈련일을 가볍게 해서 도전 날을 신선하게.</li>
         <li><b>기록이 안 나와도 사이클은 끝:</b> 디로드 후 새로 시작.</li>
@@ -159,7 +156,7 @@ tr.sep td em{font-style:normal;color:var(--fg);font-weight:500}
         <li>중량 딥스·JM 프레스 없음(손목). 삼두는 로프/오버헤드 케이블.</li>
         <li>오버헤드 프레스 없음. 수요일은 머신/덤벨만, 척추 하중 없음. 주말은 휴식.</li>
         <li>웨징 큐는 모든 데드 변형에 동일, 갈비뼈를 먼저 내리고.</li>
-        <li><b>e1RM 갱신(5·6주차 계산기):</b> 5주차 도전 무게·횟수·RPE를 RPE 표에 넣어 계산. 상한은 스쿼트·데드 +5kg, 벤치 +2.5kg. 실패는 유지, 2사이클 연속 실패면 −5%. 계산기의 "적용"을 누르면 e1RM이 바뀌고 3주차 칸이 비워집니다.</li>
+        <li><b>e1RM 갱신(5·6주차 계산기):</b> 5주차 도전 무게·횟수·RPE를 RPE 표에 넣어 계산. 상한은 스쿼트·데드 +5kg, 벤치 +2.5kg. 실패는 유지, 2사이클 연속 실패면 −5%. 계산기의 "적용"을 누르면 e1RM이 바뀝니다.</li>
         <li><b>헤비 싱글(2~4주):</b> 월 스쿼트·화 데드 탑세트 앞에 싱글 1회 RPE 7 → 7.5 → 8로 1RM 감각 유지.</li>
         <li>명절·출장 주는 그 주를 한 번 더 반복하고 밀면 됩니다.</li>
       </ul>
@@ -182,7 +179,7 @@ tr.sep td em{font-style:normal;color:var(--fg);font-weight:500}
   const WK = [['1주','RPE 6'],['2주','RPE 7'],['3주','RPE 8'],['4주','세트 추가'],['5주','PR 도전'],['6주','디로드']];
 
   // ---- 6주 사이클: 0~3 적재, 4 PR 도전, 5 디로드 ----
-  const A_SQT = [[6,.785],[7,.81],[8,.835],[8.5,.835],null];   // 4주차 = 3주차 무게 + 세트 추가                  // 1×4 top (A5 = 3주차 실제 +5kg)
+  const A_SQT = [[6,.785],[7,.81],[8,.835],[8.5,.835],null];   // 4주차 = 3주차 무게 + 세트 추가                  
   const A_SQB = [['2×5',.725],['3×5',.75],['3×5',.775],['2×5',.75],['2×5',.72]];   // 4주차 백오프 축소
   const A_THU = [['3×6',.70],['4×6',.725],['4×6',.75],['3×6',.75],null];
   const A_BPV = [['3×6',.72],['4×6',.74],['4×5',.77],['4×5',.77],['3×5',.72]];
@@ -190,13 +187,13 @@ tr.sep td em{font-style:normal;color:var(--fg);font-weight:500}
   const A_DL  = [['3×3',.80],['3×3',.825],['3×3',.85],['3×3',.85],null];
   const A_F1  = [[7,.89],[7.5,.905],[8,.92],[8,.92],[8,.92]];
   const A_F3  = [[7,.837],[7.5,.85],[8,.863],[8.5,.863],[8,.863]];
-  const A_F5  = [[7,.786],[8,.81],[8.5,.825],[8.5,.825],null];                 // A5 = 3주차 실제 +2.5kg
+  const A_F5  = [[7,.786],[8,.81],[8.5,.825],[8.5,.825],null];                 
   const A_FDL = [['2×5',.65],['2×5',.675],['2×5',.70],['2×5',.70],null];
   // 2~4주 헤비 싱글 (월 스쿼트, 화 데드)
   const SGL = [null,[7,.892],[7.5,.907],[8,.922],null,null];
   // RTS RPE 표: 반복 1~6
   const RPET = {10:[100,95.5,92.2,89.2,86.3,83.7],9.5:[97.8,93.9,90.7,87.8,85.0,82.4],9:[95.5,92.2,89.2,86.3,83.7,81.1],8.5:[93.9,90.7,87.8,85.0,82.4,79.9],8:[92.2,89.2,86.3,83.7,81.1,78.6],7.5:[90.7,87.8,85.0,82.4,79.9,77.4],7:[89.2,86.3,83.7,81.1,78.6,76.2],6.5:[87.8,85.0,82.4,79.9,77.4,75.1],6:[86.3,83.7,81.1,78.6,76.2,73.9]};
-  const DEF = {sq:190, bp:105, dl:205, a3sq:0, a3dl:0, a3bp:0, thu:'comp', start:'2026-12-14', rpe:{sq:'',dl:'',bp:''}, fails:{sq:0,dl:0,bp:0}};
+  const DEF = {sq:190, bp:105, dl:205, thu:'comp', start:'2026-12-14', rpe:{sq:'',dl:'',bp:''}, fails:{sq:0,dl:0,bp:0}};
   let st = Object.assign({}, DEF);
   try{ const s = JSON.parse(localStorage.getItem('pana_v1')||'null'); if(s) st = Object.assign(st, s); }catch(e){}
   st.rpe = Object.assign({sq:'',dl:'',bp:''}, st.rpe||{}); st.fails = Object.assign({sq:0,dl:0,bp:0}, st.fails||{});
@@ -214,8 +211,7 @@ tr.sep td em{font-style:normal;color:var(--fg);font-weight:500}
   st.week = Math.max(0,curWeek);
   $('start').addEventListener('change', e => { st.start = e.target.value; save(); calcWeek(); st.week=Math.max(0,curWeek); render(); });
   ['sq','bp','dl'].forEach(k => { $(k).value = st[k]; $(k).addEventListener('input', e => { st[k] = parseFloat(e.target.value)||0; save(); render(); }); });
-  ['a3sq','a3dl','a3bp'].forEach(k => { $(k).value = st[k]||''; $(k).addEventListener('input', e => { st[k] = parseFloat(e.target.value)||0; save(); render(); }); });
-  $('thu').value = st.thu; $('thu').addEventListener('change', e => { st.thu = e.target.value; save(); render(); });
+    $('thu').value = st.thu; $('thu').addEventListener('change', e => { st.thu = e.target.value; save(); render(); });
   $('weeks').addEventListener('click', e=>{ const b=e.target.closest('button'); if(!b) return; st.week=parseInt(b.dataset.i); save(); render(); });
 
   function plates(w){
@@ -255,12 +251,12 @@ tr.sep td em{font-style:normal;color:var(--fg);font-weight:500}
       t='';
       if(SGL[i]){ t+=sep('<em>스쿼트 헤비 싱글</em> · RPE '+SGL[i][0]+' · '+pct(SGL[i][1])); t+=row(r5(SQ*SGL[i][1]),'1×1 @RPE'+SGL[i][0],'single'); }
       if(A_SQT[i]){ const [rp,p]=A_SQT[i]; t+=sep('<em>스쿼트 탑세트</em> · RPE '+rp+' · '+pct(p)); t+=row(r5(SQ*p),(i===3?'2×4':'1×4')+' @RPE'+rp,'heavy'); }
-      if(a5){ const base=st.a3sq||r5(SQ*A_SQT[2][1]); t+=sep('<em>스쿼트 PR 도전</em> · 3주차 '+(st.a3sq?'실제 ':'처방 ')+fmt(base)+'kg + 5 · RPE는 기록만'); t+=row(base+5,'1×4','heavy',true); }
+      if(a5){ const base=r5(SQ*A_SQT[2][1]); t+=sep('<em>스쿼트 PR 도전</em> · 3주차 처방 '+fmt(base)+'kg + 5 · RPE는 기록만'); t+=row(base+5,'1×4','heavy',true); }
       t+=sep('스쿼트 백오프 · '+pct(A_SQB[i][1])); t+=row(r5(SQ*A_SQB[i][1]),A_SQB[i][0],'sup');
       t+=sep('벤치 볼륨 · '+pct(A_BPV[i][1])); t+=row(rb(BP*A_BPV[i][1]),A_BPV[i][0],'sup');
       t+=sep('클로즈그립 벤치 · RPE 7'); t+=row(rb(BP*.70),a4?'2×6~8':'3×6~8','tech');
       out+=card('월','스쿼트 근력 + 벤치 볼륨',t,a4?MON_ACC.map(([n,x])=>[n,x.replace(/^3/,'2')]):MON_ACC,
-        a5?'5주차: 3주차 실제 무게 +5kg로 4회 도전, RPE는 결과로 기록. 백오프는 줄여서 피로 관리.':'탑세트가 목표 RPE보다 가벼우면 +2.5kg, 무거우면 표시 무게 유지. 백오프는 탑세트 기준이 아니라 표시 퍼센트로.','약 90분');
+        a5?'5주차: 3주차 처방 무게 +5kg로 4회 도전, RPE는 결과로 기록. 백오프는 줄여서 피로 관리.':'탑세트가 목표 RPE보다 가벼우면 +2.5kg, 무거우면 표시 무게 유지. 백오프는 탑세트 기준이 아니라 표시 퍼센트로.','약 90분');
       // Tue
       t='';
       if(SGL[i]){ t+=sep('<em>스모 데드 헤비 싱글</em> · RPE '+SGL[i][0]+' · '+pct(SGL[i][1])); t+=row(r5(DL*SGL[i][1]),'1×1 @RPE'+SGL[i][0],'single'); }
@@ -275,8 +271,8 @@ tr.sep td em{font-style:normal;color:var(--fg);font-weight:500}
       // Thu
       t='';
       if(a5){
-        const base=st.a3dl||r5(DL*A_DL[2][1]);
-        t+=sep('<em>스모 데드 기록 도전</em> · 3주차 '+(st.a3dl?'실제 ':'처방 ')+fmt(base)+'kg + 5 · RPE는 기록만'); t+=row(base+5,'1×3','heavy',true);
+        const base=r5(DL*A_DL[2][1]);
+        t+=sep('<em>스모 데드 PR 도전</em> · 3주차 처방 '+fmt(base)+'kg + 5 · RPE는 기록만'); t+=row(base+5,'1×3','heavy',true);
         t+=sep('데드 백오프 · 80%'); t+=row(r5(DL*.80),'2×3','sup');
         out+=card('목','데드 기록 도전',t,DL_ACC.slice(0,2).concat([['데드버그','3×10']]),'월요일 스쿼트 도전과 72시간 간격. 이 주 목요일 스쿼트는 없음.','약 70분');
       } else {
@@ -290,11 +286,11 @@ tr.sep td em{font-style:normal;color:var(--fg);font-weight:500}
       t+=sep('<em>벤치 싱글</em> · RPE '+A_F1[i][0]+' · '+pct(A_F1[i][1])); t+=row(rb(BP*A_F1[i][1]),'1×1 @RPE'+A_F1[i][0],'single');
       t+=sep('<em>벤치 트리플</em> · RPE '+A_F3[i][0]+' · '+pct(A_F3[i][1])); t+=row(rb(BP*A_F3[i][1]),(i===3?'2×3':'1×3')+' @RPE'+A_F3[i][0],'heavy');
       if(A_F5[i]){ t+=sep('<em>벤치 5회</em> · RPE '+A_F5[i][0]+' · '+pct(A_F5[i][1])); t+=row(rb(BP*A_F5[i][1]),'1×5 @RPE'+A_F5[i][0],'heavy'); }
-      if(a5){ const base=st.a3bp||rb(BP*A_F5[2][1]); t+=sep('<em>벤치 5회 기록 도전</em> · 3주차 '+(st.a3bp?'실제 ':'처방 ')+fmt(base)+'kg + 2.5 · RPE는 기록만'); t+=row(base+2.5,'1×5','heavy',true); }
+      if(a5){ const base=rb(BP*A_F5[2][1]); t+=sep('<em>벤치 5회 PR 도전</em> · 3주차 처방 '+fmt(base)+'kg + 2.5 · RPE는 기록만'); t+=row(base+2.5,'1×5','heavy',true); }
       t+=sep('라센 프레스 · RPE 7'); t+=row(rb(BP*.68),a4?'2×4~6':'3×4~6','tech');
       if(A_FDL[i]){ t+=sep('스모 데드 가벼운 볼륨 · '+pct(A_FDL[i][1])+' · RPE 6 이하 · 허리 좋을 때만'); t+=row(r5(DL*A_FDL[i][1]),A_FDL[i][0],'sup'); }
       out+=card('금','벤치 5/3/1 + 라센',t,FRI_ACC,
-        a5?'사이클의 PR 도전 벤치. 5회 도전 무게는 3주차 실제 기록 기준.':'Pana의 5/3/1 날: 싱글·트리플은 여유를 남기고, 5회는 실패 근처까지. 데드는 화요일보다 확실히 가볍게, 허리 피로 있으면 생략.','약 90분');
+        a5?'사이클의 PR 도전 벤치. 5회 도전 무게는 3주차 처방 + 2.5kg.':'Pana의 5/3/1 날: 싱글·트리플은 여유를 남기고, 5회는 실패 근처까지. 데드는 화요일보다 확실히 가볍게, 허리 피로 있으면 생략.','약 90분');
       // Sat
     }
     else { // ---------- Deload ----------
@@ -312,9 +308,9 @@ tr.sep td em{font-style:normal;color:var(--fg);font-weight:500}
     renderCalc(i);
   }
   function testOf(k){ // 5주차 도전 무게·횟수
-    if(k==='sq') return [st.a3sq||r5(st.sq*A_SQT[2][1]), 5, 4, 5];
-    if(k==='dl') return [st.a3dl||r5(st.dl*A_DL[2][1]), 5, 3, 5];
-    return [st.a3bp||rb(st.bp*A_F5[2][1]), 2.5, 5, 2.5];
+    if(k==='sq') return [r5(st.sq*A_SQT[2][1]), 5, 4, 5];
+    if(k==='dl') return [r5(st.dl*A_DL[2][1]), 5, 3, 5];
+    return [rb(st.bp*A_F5[2][1]), 2.5, 5, 2.5];
   }
   function suggest(k){
     const [base,inc,reps,cap]=testOf(k), w=base+inc, old=st[k], r=st.rpe[k];
@@ -336,7 +332,7 @@ tr.sep td em{font-style:normal;color:var(--fg);font-weight:500}
     $('apply').addEventListener('click',()=>{
       const ks=['sq','dl','bp']; if(ks.some(k=>st.rpe[k]==='')){ alert0('세 종목 RPE를 모두 선택하세요.'); return; }
       ks.forEach(k=>{ const g=suggest(k); st[k]=g.val; st.fails[k]= g.fail>=2?0:(g.fail||0); st.rpe[k]=''; });
-      st.a3sq=st.a3dl=st.a3bp=0; ['sq','bp','dl'].forEach(k=>$(k).value=st[k]); ['a3sq','a3dl','a3bp'].forEach(k=>$(k).value='');
+      ['sq','bp','dl'].forEach(k=>$(k).value=st[k]);
       save(); render(); $('calc').insertAdjacentHTML('beforeend','<div class="note">적용 완료: 스쿼트 '+fmt(st.sq)+' · 벤치 '+fmt(st.bp)+' · 데드 '+fmt(st.dl)+'</div>');
     });
   }
